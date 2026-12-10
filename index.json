@@ -2,5 +2,21 @@
   "packs": [
     "packs/vc-best-practices.yaml"
   ],
-  "advisories": []
+  "advisories": [
+    "advisories/osv/VCSA-2026-0001.json",
+    "advisories/osv/VCSA-2026-0002.json",
+    "advisories/osv/VCSA-2026-0003.json",
+    "advisories/osv/VCSA-2026-0004.json",
+    "advisories/osv/VCSA-2026-0005.json",
+    "advisories/osv/VCSA-2026-0006.json",
+    "advisories/osv/VCSA-2026-0007.json",
+    "advisories/osv/VCSA-2026-0008.json",
+    "advisories/osv/VCSA-2026-0009.json",
+    "advisories/osv/VCSA-2026-0010.json",
+    "advisories/osv/VCSA-2026-0011.json",
+    "advisories/osv/VCSA-2026-0012.json",
+    "advisories/osv/VCSA-2026-0013.json",
+    "advisories/osv/VCSA-2026-0014.json",
+    "advisories/osv/VCSA-2026-0015.json"
+  ]
 }

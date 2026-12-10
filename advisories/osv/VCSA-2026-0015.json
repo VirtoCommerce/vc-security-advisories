@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0015",
+  "published": "2026-11-12T00:00:00Z",
+  "modified": "2026-11-12T00:00:00Z",
+  "aliases": [
+    "CVE-2026-114147",
+    "GHSA-wr8v-9x5q-ggcm"
+  ],
+  "summary": "The platform shipped a version of Microsoft.AspNetCore.SignalR.StackExchangeRedis with a denial-of-service vulnerability (CVE-2026-114147).",
+  "details": "Installations that scale out SignalR through Redis run the vulnerable library; an attacker could make the platform stop responding. Update the platform to the fixed release of your line, which ships the fixed library.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1007.30"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            },
+            {
+              "fixed": "3.1039.18"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.14"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1098.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/commit/ae29a0592"
+    }
+  ]
+}

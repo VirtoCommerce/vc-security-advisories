@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0005",
+  "published": "2026-11-28T06:34:46Z",
+  "modified": "2026-11-28T06:34:46Z",
+  "aliases": [],
+  "summary": "The anonymous localization endpoint could return configuration files from outside the localization folders and could be made to exhaust memory.",
+  "details": "All platform versions are affected. An unauthenticated attacker could read JSON files the platform process can access, such as environment-specific application settings that may hold secrets, and could grow memory use until the process fails. Update the platform to the fixed version of your release line; Stable 14 has no fix, so move to a fixed line or block untrusted language values at the edge, and rotate secrets stored in readable settings files.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "critical"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            },
+            {
+              "fixed": "3.1039.21"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "critical"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.17"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "critical"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1104.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "critical"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3179"
+    }
+  ]
+}

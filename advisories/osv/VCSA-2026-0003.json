@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0003",
+  "published": "2026-11-26T14:19:59Z",
+  "modified": "2026-11-26T14:19:59Z",
+  "aliases": [],
+  "summary": "Task management API endpoints answered without sign-in and returned full member records, including user account details.",
+  "details": "Sites that run the Task Management module are affected. An unauthenticated caller could read member records, including details of the linked user accounts, through the task management API. Update the Task Management module to 3.1010.0 or later; versions for the Stable lines have no fix, so restrict access to the task management API or update the Customer module (see the related advisory) if you cannot update.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.TaskManagement.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.211.0"
+            },
+            {
+              "fixed": "3.1010.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.TaskManagement",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-task-management/pull/38"
+    }
+  ]
+}

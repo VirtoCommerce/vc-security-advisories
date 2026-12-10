@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0011",
+  "published": "2026-12-02T07:27:05Z",
+  "modified": "2026-12-02T07:27:05Z",
+  "aliases": [],
+  "summary": "Text taken from entity data, such as a contact name, could run script in the back-office AngularJS admin.",
+  "details": "The AngularJS back-office admin is affected: in the platform on Stable 14, 15 and 16 and on Edge platform versions before 3.1092.0, and in the Admin AngularJS module on later Edge versions. A storefront user or anyone able to set such text could run script in the browser of a back-office user who opens the record. Update the platform to the fixed version of your Stable line; on Edge use platform 3.1092.0 or later with the Admin AngularJS module 3.1101.0 or later.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1007.33"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            },
+            {
+              "fixed": "3.1039.24"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.22"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1092.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.AdminAngularJs.Web"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1101.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.AdminAngularJs",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-admin-angular-js/pull/8"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-admin-angular-js/pull/10"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3187"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3188"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3189"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3190"
+    }
+  ]
+}

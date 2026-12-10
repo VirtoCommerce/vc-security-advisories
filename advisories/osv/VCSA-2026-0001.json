@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0001",
+  "published": "2026-11-23T18:26:36Z",
+  "modified": "2026-11-23T18:26:36Z",
+  "aliases": [],
+  "summary": "The storefront profile API let callers create privileged accounts and change accounts, contacts and organizations that are not their own.",
+  "details": "Sites that run the Profile Experience API module are affected. An anonymous or signed-in storefront caller could create an account with back-office access, change another user's account or security data, and act on contacts and organizations outside their own. Update the Profile Experience API module to the fixed version of your release line.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.ProfileExperienceApiModule.Data"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1000.4"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.ProfileExperienceApiModule",
+        "line": "Stable 14",
+        "severity": "critical"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.ProfileExperienceApiModule.Data"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1001.0"
+            },
+            {
+              "fixed": "3.1009.4"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.ProfileExperienceApiModule",
+        "line": "Stable 15",
+        "severity": "critical"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.ProfileExperienceApiModule.Data"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1010.0"
+            },
+            {
+              "fixed": "3.1020.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.ProfileExperienceApiModule",
+        "line": "Stable 16",
+        "severity": "critical"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.ProfileExperienceApiModule.Data"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1021.0"
+            },
+            {
+              "fixed": "3.1027.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.ProfileExperienceApiModule",
+        "line": "Edge",
+        "severity": "critical"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-profile-experience-api/pull/155"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-profile-experience-api/pull/153"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-profile-experience-api/pull/157"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-profile-experience-api/pull/158"
+    }
+  ]
+}

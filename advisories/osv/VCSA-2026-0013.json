@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0013",
+  "published": "2026-12-08T12:47:10Z",
+  "modified": "2026-12-08T12:47:10Z",
+  "aliases": [],
+  "summary": "Upload by URL in the Assets module could make the server fetch internal addresses and store the response.",
+  "details": "Sites that run the Assets module are affected. A back-office user allowed to create assets could make the server request internal or cloud metadata addresses and read the response as a stored file. Update the Assets module to 3.1014.0 or later; the Stable lines have no fix, so grant asset creation only to trusted users and restrict outbound traffic from the platform.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.AssetsModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Assets",
+        "line": "Stable 14",
+        "severity": "medium"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.AssetsModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1002.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Assets",
+        "line": "Stable 15",
+        "severity": "medium"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.AssetsModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1006.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Assets",
+        "line": "Stable 16",
+        "severity": "medium"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.AssetsModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1011.0"
+            },
+            {
+              "fixed": "3.1014.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Assets",
+        "line": "Edge",
+        "severity": "medium"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-assets/pull/45"
+    }
+  ]
+}
