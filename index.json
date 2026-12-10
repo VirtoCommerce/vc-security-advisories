@@ -2,5 +2,7 @@
   "packs": [
     "packs/vc-best-practices.yaml"
   ],
-  "advisories": []
+  "advisories": [
+    "advisories/osv/VCSA-2026-0001.json"
+  ]
 }
