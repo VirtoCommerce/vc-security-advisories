@@ -10,7 +10,7 @@
 // lines come from the Stable bundles in VirtoCommerce/vc-modules (lines.json); Edge is everything after the newest
 // Stable. A line written "-" in --fixed is not affected and gets no entry; a line left out stays unfixed.
 // Node 20+, no dependencies.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -113,14 +113,15 @@ function nextId(year) {
 }
 
 async function create(a) {
-  for (const k of ["component", "summary", "details", "severity", "fixed"]) if (!a[k] || a[k] === true) throw new Error(`--${k} is required`);
+  for (const k of ["component", "summary", "details", "severity"]) if (!a[k] || a[k] === true) throw new Error(`--${k} is required`);
   const severity = String(a.severity).toLowerCase();
   if (!SEVERITIES.includes(severity)) throw new Error(`--severity must be one of ${SEVERITIES.join(", ")}`);
   const component = a.component;
   const pkg = a.package && a.package !== true ? a.package : component === "platform" ? PLATFORM_PACKAGE : null;
   if (!pkg) throw new Error("--package is required for a module: its Core NuGet package, for example VirtoCommerce.CatalogModule.Core");
 
-  const fixed = Object.fromEntries(String(a.fixed).split(",").map((x) => x.split("=").map((s) => s.trim())).filter((x) => x[0]));
+  // no --fixed: no line has a fixed release yet (add the versions when the fixes ship)
+  const fixed = Object.fromEntries((a.fixed && a.fixed !== true ? String(a.fixed) : "").split(",").map((x) => x.split("=").map((s) => s.trim())).filter((x) => x[0]));
   const intervals = await lineIntervals(component);
   const known = intervals.flatMap((i) => i.names);
   for (const name of Object.keys(fixed)) if (!known.includes(name)) throw new Error(`--fixed names "${name}"; the lines of ${component} are ${known.join(", ")}`);
@@ -156,6 +157,7 @@ async function create(a) {
     affected,
     ...(a.reference && a.reference !== true ? { references: [{ type: "FIX", url: a.reference }] } : {}),
   };
+  mkdirSync(osvDir, { recursive: true }); // git keeps no empty folder: the first advisory creates it
   writeFileSync(join(osvDir, `${id}.json`), JSON.stringify(record, null, 2) + "\n");
   const index = readJson(join(root, "index.json"));
   index.advisories = [...new Set([...(index.advisories ?? []), `advisories/osv/${id}.json`])].sort();
@@ -250,15 +252,24 @@ async function validate(a) {
   return errors.length === 0;
 }
 
-/** whether a release is affected, and the fix of its interval */
+/**
+ * whether a release is affected, and the fix of its interval. A line without a fix is an open range; like the module,
+ * it ends where the same package's next line starts.
+ */
 function verdict(record, version) {
+  const starts = (pkg) =>
+    record.affected
+      .filter((e) => e.package?.name === pkg)
+      .flatMap((e) => (e.ranges ?? []).flatMap((r) => (r.events ?? []).filter((ev) => ev.introduced !== undefined).map((ev) => ev.introduced)))
+      .sort(compare);
   for (const e of record.affected) {
     for (const range of e.ranges ?? []) {
       let open = null;
       for (const ev of [...(range.events ?? []), { end: true }]) {
         if (ev.introduced !== undefined) open = ev.introduced;
         else if (open !== null && (ev.fixed !== undefined || ev.end)) {
-          const inside = (open === "0" || compare(version, open) >= 0) && (ev.end || compare(version, ev.fixed) < 0);
+          const lineEnd = ev.end ? starts(e.package?.name).find((s) => compare(s, open) > 0) : undefined;
+          const inside = (open === "0" || compare(version, open) >= 0) && (ev.end ? !lineEnd || compare(version, lineEnd) < 0 : compare(version, ev.fixed) < 0);
           if (inside) return ev.fixed ? `affected, fixed in ${ev.fixed}` : "affected, no fix yet";
           open = null;
         }
