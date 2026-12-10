@@ -13,6 +13,7 @@ The [Security Posture](https://github.com/VirtoCommerce/vc-module-security-postu
 | `advisories/osv/VCSA-YYYY-NNNN.json` | One advisory in [OSV](https://ossf.github.io/osv-schema/) format: the component's NuGet package, one range per release line, the fixed release of each line |
 | `packs/` | Public rule packs (VC Rule Pack v1) |
 | `index.json` | What installations read: the packs and the advisories |
+| `withdrawn.json` | Ids of advisories taken out of `advisories/osv`; they're never given to another vulnerability |
 | `lines.json` | The supported release lines; their versions come from the Stable bundles in [vc-modules](https://github.com/VirtoCommerce/vc-modules/tree/master/bundles) |
 | `tools/vcsa.mjs` | Creates and checks advisories |
 | `tools/build-feed.mjs` | Builds the signed feed for installations that can't read GitHub |

@@ -4,8 +4,12 @@
 //   node tools/vcsa.mjs new --component platform --summary "..." --details "..." --severity high \
 //        --fixed "Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0" \
 //        [--package VirtoCommerce.Platform.Core] [--aliases "CVE-2026-1,GHSA-xxxx"] [--reference https://github.com/...]
+//        [--date YYYY-MM-DD (published; default today)] [--id VCSA-YYYY-NNNN (default: the next free id of the year)]
 //   node tools/vcsa.mjs fix --id VCSA-2026-0016 --fixed "Stable 16=3.1076.28,Edge=3.1112.0" [--reference https://github.com/...]
-//   node tools/vcsa.mjs validate [--offline] [--report report.md]
+//   node tools/vcsa.mjs validate [--offline] [--report report.md] [--only VCSA-YYYY-NNNN (report and warnings for one advisory)]
+//
+// "new" never overwrites an advisory; an existing one gets fixed releases through "fix". Ids are never reused for
+// another vulnerability: withdrawn.json lists ids taken out of advisories/osv.
 //
 // One affected entry per release line, so an installation gets the fixed version of its own line. Versions of the
 // lines come from the Stable bundles in VirtoCommerce/vc-modules (lines.json); Edge is everything after the newest
@@ -108,8 +112,15 @@ async function lineIntervals(component) {
 
 // ---------- new ----------
 
+/**
+ * The next free id of the year: after every id in advisories/osv, in index.json and in withdrawn.json (ids published
+ * once are never given to another vulnerability).
+ */
 function nextId(year) {
-  const used = existsSync(osvDir) ? readdirSync(osvDir).map((f) => f.match(ID)).filter((m) => m && m[1] === String(year)).map((m) => Number(m[2])) : [];
+  const files = existsSync(osvDir) ? readdirSync(osvDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -".json".length)) : [];
+  const listed = (readJson(join(root, "index.json")).advisories ?? []).map((p) => p.split("/").at(-1).replace(/\.json$/, ""));
+  const withdrawn = existsSync(join(root, "withdrawn.json")) ? readJson(join(root, "withdrawn.json")) : [];
+  const used = [...files, ...listed, ...withdrawn].map((id) => String(id).match(ID)).filter((m) => m && m[1] === String(year)).map((m) => Number(m[2]));
   return `VCSA-${year}-${String((used.length ? Math.max(...used) : 0) + 1).padStart(4, "0")}`;
 }
 
@@ -158,6 +169,9 @@ async function create(a) {
     affected,
     ...(a.reference && a.reference !== true ? { references: [{ type: "FIX", url: a.reference }] } : {}),
   };
+  if (!ID.test(id)) throw new Error(`--id must look like VCSA-2026-0001`);
+  // never overwrite a published advisory: an update of an existing one goes through "fix"
+  if (existsSync(join(osvDir, `${id}.json`))) throw new Error(`${id} already exists; to add fixed releases use: node tools/vcsa.mjs fix --id ${id} --fixed "..."`);
   mkdirSync(osvDir, { recursive: true }); // git keeps no empty folder: the first advisory creates it
   writeFileSync(join(osvDir, `${id}.json`), JSON.stringify(record, null, 2) + "\n");
   const index = readJson(join(root, "index.json"));
@@ -225,6 +239,9 @@ async function validate(a) {
   for (const file of files) {
     const path = `advisories/osv/${file}`;
     const err = (m) => errors.push(`${path}: ${m}`);
+    // --only: errors are checked for every advisory, the report and the warnings only for the one being registered
+    const mine = !a.only || a.only === true || file === `${a.only}.json`;
+    const warn = (m) => mine && warn(m);
     if (!listed.has(path)) err("not listed in index.json");
     let r;
     try {
@@ -258,7 +275,7 @@ async function validate(a) {
             open = null;
             if (!offline) {
               const versions = await published(e.package.name);
-              if (versions === null) warnings.push(`${path}: can't read NuGet versions of ${e.package.name}`);
+              if (versions === null) warn(`${path}: can't read NuGet versions of ${e.package.name}`);
               else if (!versions.includes(ev.fixed)) err(`${at}: ${e.package.name} ${ev.fixed} isn't published on NuGet`);
             }
           }
@@ -267,7 +284,7 @@ async function validate(a) {
     }
 
     // what each line's current release means for this advisory
-    if (!offline && r.affected?.length) {
+    if (!offline && mine && r.affected?.length) {
       const component = r.affected[0].database_specific?.virtoModuleId;
       const pkg = r.affected[0].package?.name;
       const rows = [];
@@ -279,7 +296,7 @@ async function validate(a) {
       const edge = versions.filter((v) => !v.includes("-")).sort(compare).at(-1);
       if (edge) rows.push(["Edge", edge, verdict(r, edge)]);
       report.push(`### ${r.id}: ${r.summary}\n\n| Line | Current release | Status |\n|---|---|---|\n${rows.map((x) => `| ${x.join(" | ")} |`).join("\n")}\n`);
-      if (rows.some((x) => x[2].startsWith("affected, no fix"))) warnings.push(`${path}: a supported line is affected and has no fixed release`);
+      if (rows.some((x) => x[2].startsWith("affected, no fix"))) warn(`${path}: a supported line is affected and has no fixed release`);
     }
   }
   for (const path of listed) if (!existsSync(join(root, path))) errors.push(`index.json lists ${path}, which doesn't exist`);
@@ -330,7 +347,7 @@ try {
   else if (a._[0] === "fix") await addFixed(a);
   else if (a._[0] === "validate") process.exitCode = (await validate(a)) ? 0 : 1;
   else {
-    console.error("Usage: node tools/vcsa.mjs new|validate [options]; see the header of this file.");
+    console.error("Usage: node tools/vcsa.mjs new|fix|validate [options]; see the header of this file.");
     process.exitCode = 2;
   }
 } catch (e) {
