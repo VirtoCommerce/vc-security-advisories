@@ -4,6 +4,7 @@
 //   node tools/vcsa.mjs new --component platform --summary "..." --details "..." --severity high \
 //        --fixed "Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0" \
 //        [--package VirtoCommerce.Platform.Core] [--aliases "CVE-2026-1,GHSA-xxxx"] [--reference https://github.com/...]
+//   node tools/vcsa.mjs fix --id VCSA-2026-0016 --fixed "Stable 16=3.1076.28,Edge=3.1112.0" [--reference https://github.com/...]
 //   node tools/vcsa.mjs validate [--offline] [--report report.md]
 //
 // One affected entry per release line, so an installation gets the fixed version of its own line. Versions of the
@@ -166,6 +167,48 @@ async function create(a) {
   return id;
 }
 
+// ---------- fix: add the fixed releases of lines to an advisory ----------
+
+/**
+ * When a fix ships after the advisory was published: sets the fixed release of the named lines (replacing an earlier
+ * one), adds the fix's reference and updates `modified`. A line written "-" is marked not affected (its entry goes).
+ */
+async function addFixed(a) {
+  for (const k of ["id", "fixed"]) if (!a[k] || a[k] === true) throw new Error(`--${k} is required`);
+  const path = join(osvDir, `${a.id}.json`);
+  if (!existsSync(path)) throw new Error(`${a.id} doesn't exist in advisories/osv`);
+  const record = readJson(path);
+  const fixed = Object.fromEntries(String(a.fixed).split(",").map((x) => x.split("=").map((s) => s.trim())).filter((x) => x[0]));
+  const component = record.affected?.[0]?.database_specific?.virtoModuleId ?? "platform";
+  const intervals = await lineIntervals(component);
+
+  for (const [name, version] of Object.entries(fixed)) {
+    const entries = record.affected.filter((e) => String(e.database_specific?.line ?? "").split(",").map((s) => s.trim()).includes(name));
+    if (!entries.length) throw new Error(`${a.id} has no entry for the line "${name}"; its lines are ${record.affected.map((e) => e.database_specific?.line).join("; ")}`);
+    if (version === "-") {
+      record.affected = record.affected.filter((e) => !entries.includes(e));
+      continue;
+    }
+    const interval = intervals.find((i) => i.names.includes(name));
+    if (interval?.prefix && prefixOf(version) !== interval.prefix) throw new Error(`${name}: ${version} isn't a ${interval.prefix}.x release`);
+    for (const e of entries) {
+      for (const range of e.ranges ?? []) {
+        const introduced = range.events.find((ev) => ev.introduced !== undefined) ?? { introduced: "0" };
+        if (introduced.introduced !== "0" && compare(version, introduced.introduced) <= 0) throw new Error(`${name}: ${version} isn't after ${introduced.introduced}`);
+        range.events = [introduced, { fixed: version }];
+      }
+    }
+  }
+  if (!record.affected.length) throw new Error("No line would be left affected; withdraw the advisory instead.");
+  if (a.reference && a.reference !== true && !(record.references ?? []).some((r) => r.url === a.reference)) {
+    record.references = [...(record.references ?? []), { type: "FIX", url: a.reference }];
+  }
+  record.modified = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  writeFileSync(path, JSON.stringify(record, null, 2) + "\n");
+  console.log(a.id);
+  return a.id;
+}
+
 // ---------- validate ----------
 
 async function validate(a) {
@@ -284,6 +327,7 @@ function verdict(record, version) {
 const a = args(process.argv.slice(2));
 try {
   if (a._[0] === "new") await create(a);
+  else if (a._[0] === "fix") await addFixed(a);
   else if (a._[0] === "validate") process.exitCode = (await validate(a)) ? 0 : 1;
   else {
     console.error("Usage: node tools/vcsa.mjs new|validate [options]; see the header of this file.");

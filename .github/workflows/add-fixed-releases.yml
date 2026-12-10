@@ -1,0 +1,56 @@
+name: Add fixed releases
+
+# Run it when a fix ships after its advisory was published: it writes the fixed release of each named line into the
+# advisory, adds the fix's link, updates "modified" and opens a pull request with the release-line table.
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Advisory id, e.g. VCSA-2026-0016"
+        required: true
+      fixed:
+        description: "Fixed release per line, e.g. Stable 14=3.1007.35,Stable 15=3.1039.26,Stable 16=3.1076.28,Edge=3.1112.0 (- = not affected)"
+        required: true
+      reference:
+        description: "Public URL of the fix (pull request)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add the fixed releases
+        env:
+          ID: ${{ inputs.id }}
+          FIXED: ${{ inputs.fixed }}
+          REFERENCE: ${{ inputs.reference }}
+        run: |
+          set -euo pipefail
+          extra=()
+          [ -n "$REFERENCE" ] && extra+=(--reference "$REFERENCE")
+          node tools/vcsa.mjs fix --id "$ID" --fixed "$FIXED" "${extra[@]}"
+      - name: Check it
+        run: node tools/vcsa.mjs validate --report report.md
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.id }}
+          FIXED: ${{ inputs.fixed }}
+        run: |
+          set -euo pipefail
+          branch="fixed/$ID-$(date +%Y%m%d%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add advisories
+          git commit -m "$ID: fixed in $FIXED"
+          git push origin "$branch"
+          gh pr create --title "$ID: fixed in $FIXED" --body-file report.md --base main

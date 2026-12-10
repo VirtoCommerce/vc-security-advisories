@@ -51,7 +51,15 @@ After a security fix is released on Edge and backported:
 
 The same from a terminal: `node tools/vcsa.mjs new --component platform --summary "…" --details "…" --severity high --fixed "Stable 16=3.1076.26,Edge=3.1108.0"`, then `node tools/vcsa.mjs validate`.
 
-When a fix reaches another line later, edit the advisory: add `fixed` to that line's range and update `modified`.
+## When the fix ships later
+
+An advisory registered while a line had no fix gets the fixed releases when they ship:
+
+1. **Actions › Add fixed releases › Run workflow.** Give the advisory id, the fixed release per line (for example `Stable 14=3.1007.35,Stable 15=3.1039.26,Stable 16=3.1076.28,Edge=3.1112.0`) and the link to the fix.
+2. The workflow sets those versions in the advisory, updates `modified` and opens a pull request with the release-line table: each line's current release should now read "fixed".
+3. Review and merge. Within an hour installations on an affected release are told which release of their line fixes it.
+
+The same from a terminal: `node tools/vcsa.mjs fix --id VCSA-2026-0016 --fixed "Stable 16=3.1076.28,Edge=3.1112.0" --reference https://github.com/VirtoCommerce/vc-platform/pull/3200`.
 
 ## Checks
 
