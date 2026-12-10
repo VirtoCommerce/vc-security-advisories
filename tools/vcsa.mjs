@@ -250,15 +250,24 @@ async function validate(a) {
   return errors.length === 0;
 }
 
-/** whether a release is affected, and the fix of its interval */
+/**
+ * whether a release is affected, and the fix of its interval. A line without a fix is an open range; like the module,
+ * it ends where the same package's next line starts.
+ */
 function verdict(record, version) {
+  const starts = (pkg) =>
+    record.affected
+      .filter((e) => e.package?.name === pkg)
+      .flatMap((e) => (e.ranges ?? []).flatMap((r) => (r.events ?? []).filter((ev) => ev.introduced !== undefined).map((ev) => ev.introduced)))
+      .sort(compare);
   for (const e of record.affected) {
     for (const range of e.ranges ?? []) {
       let open = null;
       for (const ev of [...(range.events ?? []), { end: true }]) {
         if (ev.introduced !== undefined) open = ev.introduced;
         else if (open !== null && (ev.fixed !== undefined || ev.end)) {
-          const inside = (open === "0" || compare(version, open) >= 0) && (ev.end || compare(version, ev.fixed) < 0);
+          const lineEnd = ev.end ? starts(e.package?.name).find((s) => compare(s, open) > 0) : undefined;
+          const inside = (open === "0" || compare(version, open) >= 0) && (ev.end ? !lineEnd || compare(version, lineEnd) < 0 : compare(version, ev.fixed) < 0);
           if (inside) return ev.fixed ? `affected, fixed in ${ev.fixed}` : "affected, no fix yet";
           open = null;
         }

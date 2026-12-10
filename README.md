@@ -39,7 +39,7 @@ The [Security Posture](https://github.com/VirtoCommerce/vc-module-security-postu
 * **One `affected` entry per line.** Each line's range starts right after the previous line (Stable 15 from 3.1008.0, Stable 16 from 3.1040.0, Edge from 3.1077.0), so every version is covered and an installation is sent to the fix of its own line. An installation between two lines is sent to the next line's fix.
 * **`package`** is what installations load: `VirtoCommerce.Platform.Core` for the platform, the module's Core package for a module (`VirtoCommerce.CatalogModule.Core`).
 * **`aliases`** link a library's vulnerability to the platform or module release that ships the fixed library. An installation that runs a vulnerable library (found through OSV or GitHub Advisories) is told which platform or module release fixes it on its line.
-* No `fixed` in a line's range: that line has no fixed release yet; the installation is told to contact Virto Commerce.
+* No `fixed` in a line's range: that line has no fixed release yet; the installation is told to contact Virto Commerce. Such an open range ends where the same package's next line starts, so the newer lines keep their own fixes.
 
 ## Register an advisory
 
