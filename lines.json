@@ -1,0 +1,10 @@
+{
+  "$comment": "Supported release lines, oldest first. Add a line when a new Stable is cut (its bundle in VirtoCommerce/vc-modules bundles/vNN) and drop one when its support ends. Edge is everything after the newest Stable.",
+  "bundles": "https://raw.githubusercontent.com/VirtoCommerce/vc-modules/master/bundles",
+  "lines": [
+    { "name": "Stable 14", "bundle": "v14" },
+    { "name": "Stable 15", "bundle": "v15" },
+    { "name": "Stable 16", "bundle": "v16" },
+    { "name": "Edge" }
+  ]
+}

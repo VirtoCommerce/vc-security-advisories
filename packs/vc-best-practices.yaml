@@ -1,0 +1,504 @@
+# VC Rule Pack: Virto Commerce best practices for a production installation.
+# Example content for design review. Control ids, severities and framework references are proposals;
+# framework references must be verified before any customer-facing export.
+apiVersion: securityposture.virtocommerce.com/v1
+kind: RulePack
+metadata:
+  id: vc-best-practices
+  version: 2026.12.7
+  publisher: Virto Commerce
+  title: Virto Commerce best practices
+  requires:
+    module: ">=1.0.0"
+    factsSchema: "1.x"
+controls:
+
+  # Application hardening
+  - id: VC-APP-003
+    title: Swagger UI is off in Production
+    problem: "Swagger UI is open in Production"
+    description: "Swagger is a page that lists every API call the platform accepts and its parameters. In Production it gives an attacker a ready map of the Backoffice API."
+    category: ApplicationHardening
+    severity: high
+    impact: none
+    worseWith:
+      - { control: VC-IAM-004, text: "Swagger is open and the admin account still uses its default password: anyone can find the API and sign in." }
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "2.2.4" }
+      - { framework: owasp-asvs-5.0, ref: "V13" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [configuration, endpoints]
+      cel: >-
+        configuration.swaggerEnabled == false &&
+        endpoints.docs.status != 200
+    remediation:
+      kind: hosting
+      guidance: "Set VirtoCommerce__Swagger__Enable=false and restart the platform. Once vc-platform#3186 ships, the platform's appsettings.Production.json does this for you."
+
+  - id: VC-APP-004
+    title: GraphQL Playground is off in Production
+    problem: "GraphQL Playground is open in Production"
+    description: "The GraphQL Playground lets anyone explore and run storefront API (xAPI) queries from a browser, which makes it easy to probe the store for weak spots."
+    category: ApplicationHardening
+    severity: medium
+    impact: none
+    frameworks:
+      - { framework: owasp-asvs-5.0, ref: "V13" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [configuration]
+      cel: configuration.graphQLPlaygroundEnabled == false
+    remediation:
+      kind: hosting
+      guidance: "Set VirtoCommerce__GraphQLPlayground__Enable=false and restart the platform."
+
+  - id: VC-APP-010
+    title: "Search returns at most 10,000 results per request"
+    problem: "Search returns more than 10,000 results per request"
+    description: "If one request can return very many results, anyone can download the whole catalog or customer list, and search slows down for everyone."
+    category: ApplicationHardening
+    severity: low
+    impact: none
+    frameworks:
+      - { framework: owasp-api-2023, ref: "API4" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [configuration]
+      cel: configuration.crudMaxResultWindow <= 10000
+    remediation:
+      kind: hosting
+      guidance: Set Crud__MaxResultWindow=10000 after testing exports and integrations.
+
+  # Identity and access
+  - id: VC-IAM-001
+    title: "Passwords have at least 12 characters and a digit"
+    problem: "Passwords can be shorter than 12 characters or have no digit"
+    description: "Short or simple passwords are easy to guess, and passwords leaked from other sites are tried first. Length protects more than special characters."
+    category: IdentityAccess
+    severity: high
+    impact: everyone
+    worseWith:
+      - { control: VC-IAM-003, text: "Weak passwords and no account lockout: anyone can keep guessing passwords without limit." }
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.3.6" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: >-
+        identity.password.requiredLength >= 12 &&
+        identity.password.requireDigit
+    remediation:
+      kind: hosting
+      guidance: Set IdentityOptions__Password__RequiredLength=12 and IdentityOptions__Password__RequireDigit=true.
+
+  - id: VC-IAM-002
+    title: "A new password can't repeat any of the last 4 passwords"
+    problem: "A new password can repeat a recent one"
+    description: "Without a password history, people switch back and forth between two passwords, so a leaked old password keeps working."
+    category: IdentityAccess
+    severity: medium
+    impact: everyone
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.3.7" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: identity.password.history >= 4
+    remediation:
+      kind: hosting
+      guidance: Set IdentityOptions__Password__PasswordHistory=4.
+
+  - id: VC-IAM-003
+    title: Accounts lock for at least 30 minutes after at most 10 failed attempts
+    problem: "Accounts aren't locked for 30 minutes after 10 failed sign-ins"
+    description: "Locking an account after several wrong passwords slows down password guessing. Without it, an attacker can try passwords against Backoffice accounts without limit."
+    category: IdentityAccess
+    severity: high
+    impact: everyone
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.3.4" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: >-
+        identity.lockout.maxFailedAttempts <= 10 &&
+        identity.lockout.durationMinutes >= 30
+    remediation:
+      kind: hosting
+      guidance: "Set IdentityOptions__Lockout__DefaultLockoutTimeSpan=0:30:0 and IdentityOptions__Lockout__MaxFailedAccessAttempts=10."
+
+  - id: VC-IAM-004
+    title: "The built-in admin account doesn't use its default password"
+    problem: "The built-in admin account still uses its default password"
+    description: "The built-in admin account and its default password are publicly documented; it is the first sign-in every attacker tries."
+    category: IdentityAccess
+    severity: critical
+    impact: admins
+    worseWith:
+      - { control: VC-MFA-001, text: "The admin account still uses its default password and Backoffice sign-in has no second factor: the password alone lets anyone in." }
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "2.2.2" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: >-
+        !identity.seededAdmin.exists ||
+        identity.seededAdmin.passwordChanged
+    remediation:
+      kind: guided
+      guidance: Sign in as admin and change the password, or create named administrators and lock the admin account.
+
+  - id: VC-IAM-005
+    title: "Only a few users have the Administrator flag"
+    problem: "Too many users have the Administrator flag"
+    description: "Administrators skip every permission check. Each extra administrator is one more account that gives full control if it is stolen."
+    category: IdentityAccess
+    severity: medium
+    impact: admins
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "7.2.2" }
+    appliesTo: { asset: installation }
+    parameters: { maxAdministrators: 5 }
+    check:
+      facts: [identity]
+      cel: identity.administratorCount <= params.maxAdministrators
+    remediation:
+      kind: guided
+      guidance: Give people roles with the permissions they need instead of the Administrator flag.
+
+  - id: VC-IAM-010
+    title: A security officer and a separate approver are named
+    problem: "A security officer and a separate approver aren't both named"
+    description: "Fixes, risk acceptances and Security Guard requests wait for a second person. Without a security officer and someone else who can approve, findings pile up and every guarded change stops."
+    category: IdentityAccess
+    severity: high
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "7.2.2" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: >-
+        identity.securityRoles.officers >= 1 &&
+        identity.securityRoles.approvers >= 1 &&
+        identity.securityRoles.separateApprover &&
+        identity.securityRoles.rolesWithManageAndApprove == 0
+    remediation:
+      kind: guided
+      guidance: "In Security › Roles, create two roles and give them to two different people. Security officer: security-posture:access, security-posture:read, security-posture:assess, security-posture:remediate, security-posture:accept-risk, security-posture:evidence, security-posture:manage. Security approver: security-posture:access, security-posture:read, security-posture:approve. Don't put security-posture:manage and security-posture:approve in the same role. Administrators don't count: they have every permission without a role."
+
+  - id: VC-IAM-011
+    title: "Security Guard is at Guarded or stricter"
+    problem: "Security Guard only records risky changes (Observe mode)"
+    description: "In Observe mode, Security Guard only records risky security changes: anyone with the right permission can make a customer an administrator or install a module, and nobody is asked. Guarded mode sends such changes to a second person for approval."
+    category: IdentityAccess
+    severity: high
+    impact: admins
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "6.5.1" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [settings]
+      cel: settings.global["SecurityPosture.Guard.Level"] >= 1
+    remediation:
+      kind: guided
+      guidance: "First, in Security › Guard › Who is let through, name a break-glass account and the trusted clients, and give the security roles to two people (VC-IAM-010). Then, on the Security Guard screen, under What needs you, select Turn on Guarded."
+
+  - id: VC-MFA-001
+    title: Backoffice sign-in requires a second factor
+    problem: "Backoffice sign-in doesn't require a second factor"
+    description: "A second factor stops most account takeovers that start with a phished or reused password."
+    category: IdentityAccess
+    severity: high
+    impact: admins
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.4.1" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [modules, settings, identity]
+      cel: >-
+        identity.passwordLoginEnabled == false ||
+        ("VirtoCommerce.MFA" in modules &&
+         settings.global["MultiFactorAuthentication.Enabled"] == true)
+    remediation:
+      kind: automatic
+      requiresModule: VirtoCommerce.MFA
+      action: { type: setSetting, name: MultiFactorAuthentication.Enabled, value: true }
+      risk: "Administrators without a real email address can't sign in. To restore access, set MultiFactorAuthentication__DisableEnforcement=true."
+
+  - id: VC-MFA-002
+    title: "Every store asks organization administrators for a second factor"
+    problem: "Store \"{asset}\" doesn't ask organization administrators for a second factor"
+    description: "Organization administrators can add users and place orders for their company. A second factor keeps a stolen password from opening the company's account."
+    category: IdentityAccess
+    severity: medium
+    impact: everyone
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.4.2" }
+    appliesTo: { asset: store, whenModule: VirtoCommerce.MFA }
+    check:
+      facts: [stores]
+      cel: item.settings["MultiFactorAuthentication.StoreMode"] in ["Enabled", "AdminManaged", "CustomerChoice"]
+    remediation:
+      kind: automatic
+      action: { type: setObjectSetting, objectType: Store, name: MultiFactorAuthentication.StoreMode, value: AdminManaged }
+
+  - id: VC-IAM-006
+    title: Every Backoffice account can be locked out
+    problem: "Some Backoffice accounts can't be locked out"
+    description: "An account with lockout disabled can be attacked with unlimited password guesses."
+    category: IdentityAccess
+    severity: high
+    impact: admins
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.3.4" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: identity.backofficeLockoutDisabled == 0
+    remediation:
+      kind: guided
+      guidance: "Turn lockout on for these accounts. Without lockout, passwords can be guessed without limit, and the account can't use two-factor sign-in."
+
+  - id: VC-IAM-008
+    title: Backoffice accounts unused for 90 days are disabled
+    problem: "Backoffice accounts unused for 90 days stay active"
+    description: "Accounts of people who left or changed roles keep their access and are rarely watched; disabling them removes an easy way in."
+    category: IdentityAccess
+    severity: medium
+    impact: admins
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.2.6" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [identity]
+      cel: identity.inactiveBackofficeUsers90 == 0 || identity.lockout.autoLockInactive
+    remediation:
+      kind: guided
+      guidance: "Lock or delete the inactive accounts. On B2B installations you can instead turn on IdentityOptions__Lockout__AutoAccountsLockoutJobEnabled with LockoutMaximumDaysFromLastLogin=90."
+
+  - id: VC-IAM-009
+    title: No demo credentials are published on the sign-in page
+    problem: "Demo credentials are published on the sign-in page"
+    description: "Demo credentials shown on the sign-in page give anyone a working account."
+    category: IdentityAccess
+    severity: high
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "2.2.2" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [configuration]
+      cel: '!configuration.demoCredentialsSet'
+    remediation:
+      kind: hosting
+      guidance: Remove VirtoCommerce:DemoCredentials from the configuration.
+
+  # Sessions and tokens
+  - id: VC-SES-001
+    title: "Backoffice sessions end after 15 minutes without activity"
+    problem: "Backoffice sessions stay open longer than 15 minutes without activity"
+    description: "A Backoffice left open on a shared or lost device stays signed in. Ending idle sessions after 15 minutes limits how long someone else can use it."
+    category: SessionsTokens
+    severity: medium
+    impact: admins
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.2.8" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [sessions]
+      cel: sessions.cookieIdleMinutes <= 15 && sessions.slidingExpiration
+    remediation:
+      kind: hosting
+      guidance: Set Authorization__CookieExpireTimeSpan=00:15:00.
+
+  # API and integrations
+  - id: VC-API-001
+    title: "Every API key is recent and in use"
+    problem: "API key \"{asset}\" is old or unused"
+    description: "Old or unused API keys are often copied into scripts and tickets. Replacing old keys and turning off unused ones limits the damage if a key leaks."
+    category: ApiIntegrations
+    severity: medium
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "8.6.3" }
+    appliesTo: { asset: apiKey }
+    parameters: { maxAgeDays: 365, maxIdleDays: 90 }
+    check:
+      facts: [apiKeys]
+      cel: item.ageDays <= params.maxAgeDays && item.daysSinceLastUse <= params.maxIdleDays
+    remediation:
+      kind: automatic
+      action: { type: deactivateApiKey }
+      risk: An integration that still uses the key stops working.
+
+  - id: VC-API-002
+    title: No OAuth application gets Administrator rights through client_credentials
+    problem: "OAuth application \"{asset}\" gets Administrator rights through client_credentials"
+    description: "An application with client_credentials signs in without a person. If it has Administrator rights, a leaked secret gives full control without any sign-in or second factor."
+    category: ApiIntegrations
+    severity: critical
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "7.2.5" }
+    appliesTo: { asset: oauthApp }
+    check:
+      facts: [oauthApps]
+      cel: '!("client_credentials" in item.grantTypes && item.isAdministrator)'
+    remediation:
+      kind: guided
+      guidance: Give the application a user with the permissions it needs, or switch it to authorization_code with PKCE.
+
+  # AI agents
+  - id: VC-AI-001
+    title: "AI clients can register themselves only from hosts you allow"
+    problem: "Any AI client can register itself, from any host"
+    description: "AI agents can connect by registering themselves. If every host is allowed, a malicious agent can register and receive access tokens; a list of allowed hosts stops that."
+    category: AiAgents
+    severity: high
+    impact: none
+    frameworks:
+      - { framework: owasp-asvs-5.0, ref: "V10" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [oauth]
+      cel: >-
+        !oauth.clientIdMetadataDocuments.enabled ||
+        size(oauth.clientIdMetadataDocuments.allowedHosts) > 0
+    remediation:
+      kind: hosting
+      guidance: List the agent hosts you allow, for example Authorization__ClientRegistration__ClientIdMetadataDocuments__AllowedHosts__0=claude.ai.
+
+  - id: VC-AI-002
+    title: Every MCP tool that changes data needs approval
+    problem: "MCP tools change data without approval"
+    description: "Text an AI agent reads can trick it into calling a tool (prompt injection). Approval keeps a person in charge of every change."
+    category: AiAgents
+    severity: high
+    impact: admins
+    appliesTo: { asset: installation, whenModule: VirtoCommerce.MCP }
+    check:
+      facts: [mcp]
+      cel: mcp.tools.all(t, t.readOnly || t.requiresApproval || !t.enabled)
+      offenders: mcp.tools.filter(t, !(t.readOnly || t.requiresApproval || !t.enabled)).map(t, t.name)
+    remediation:
+      kind: guided
+      guidance: "Turn the tool off in Agent activity, or ask the module's developer to mark it with McpRequiresApproval."
+
+  # Data protection
+  - id: VC-DATA-001
+    title: Secret settings are encrypted at rest
+    problem: "Secret settings are stored unencrypted"
+    description: "Secret settings such as payment and SMTP passwords are readable by anyone with database access unless they're encrypted."
+    category: DataProtection
+    severity: high
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "3.5.1" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [data]
+      cel: data.secureSettingsEncrypted
+    remediation:
+      kind: guided
+      guidance: "Update the platform to a version that encrypts SecureString settings."
+
+  - id: VC-DATA-002
+    title: The token signing key doesn't use the default password
+    problem: "The token signing key uses the default password"
+    description: "The default password of the signing key is public. An attacker who gets the key file can use it to create their own sign-in tokens."
+    category: DataProtection
+    severity: high
+    impact: everyone
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "3.6.1" }
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [configuration]
+      cel: '!configuration.privateKeyPasswordIsDefault'
+    remediation:
+      kind: hosting
+      guidance: Set Auth__PrivateKeyPassword from a secret store; the default password is public.
+
+  - id: VC-DATA-003
+    title: Data protection keys are shared and kept outside the app folder
+    problem: "Data protection keys aren't shared or are kept in the app folder"
+    description: "If each platform instance keeps its own data protection keys, users are signed out and encrypted values can't be read when you add instances. Keys kept in the app folder are lost with it or copied along with it."
+    category: DataProtection
+    severity: low
+    impact: everyone
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [data]
+      cel: data.dataProtectionKeysShared
+    remediation:
+      kind: hosting
+      guidance: Configure Redis (ConnectionStrings__RedisConnectionString) so every instance uses the same persisted keys.
+
+  # Monitoring and audit
+  - id: VC-AUD-001
+    title: "The sign-in log is kept for at least 12 months"
+    problem: "The sign-in log is kept for less than 12 months"
+    description: "Investigations and PCI DSS need at least 12 months of sign-in history; shorter retention deletes the evidence."
+    category: MonitoringAudit
+    severity: medium
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "10.5.1" }
+    appliesTo: { asset: installation }
+    check:
+      facts: [settings]
+      cel: settings.global["VirtoCommerce.Platform.Security.SignInLogRetentionDays"] >= 365
+    remediation:
+      kind: automatic
+      action: { type: setSetting, name: VirtoCommerce.Platform.Security.SignInLogRetentionDays, value: 365 }
+
+  # Modules and supply chain
+  - id: VC-SC-001
+    title: No installed module or package has a known vulnerability
+    problem: "{asset} has a known vulnerability"
+    description: "Known vulnerabilities in installed modules and libraries are the most common way in; attackers scan for them within days of publication."
+    category: ModulesSupplyChain
+    severity: from-advisory
+    impact: none
+    frameworks:
+      - { framework: pci-dss-4.0.1, ref: "6.3.3" }
+    appliesTo: { asset: package }
+    check:
+      kind: advisory           # evaluated by the advisory matcher against OSV records, not by CEL
+      sources: [osv, virto-public]
+    remediation:
+      kind: guided
+      guidance: Update to the fixed version named in the advisory.
+
+  - id: VC-SC-002
+    title: Modules can't be installed from the Backoffice in Production
+    problem: "Modules can be installed from the Backoffice in Production"
+    description: "Installing modules from the Backoffice lets anyone with that permission run new code on the server."
+    category: ModulesSupplyChain
+    severity: medium
+    impact: admins
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [configuration]
+      cel: configuration.refreshProbingFolderOnStart == false
+    remediation:
+      kind: hosting
+      guidance: Deploy modules through CI with vc-build and set VirtoCommerce__RefreshProbingFolderOnStart=false.
+
+  # Hosting (attested)
+  - id: VC-HOST-001
+    title: "Allowed host names are set"
+    problem: "Allowed host names aren't set"
+    description: "Without a list of allowed host names, an attacker can make the platform put their own site into links it emails, such as password reset links."
+    category: Hosting
+    severity: high
+    impact: none
+    appliesTo: { environments: [Production], asset: installation }
+    check:
+      facts: [installation]
+      cel: installation.allowedHosts != "*" && installation.allowedHosts != ""
+    remediation:
+      kind: hosting
+      guidance: Set AllowedHosts to the platform's host names, or filter the Host header at the proxy. Virto Cloud sets it.

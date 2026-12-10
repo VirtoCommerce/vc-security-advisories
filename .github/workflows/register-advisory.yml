@@ -1,0 +1,83 @@
+name: Register advisory
+
+# Run it after a security fix is released: it writes the next VCSA record with one range per release line, lists it
+# in index.json and opens a pull request. Validate posts the release-line table on it; merge after review.
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: "platform, or the module id (VirtoCommerce.Catalog)"
+        required: true
+        default: platform
+      package:
+        description: "NuGet package installations load: empty for the platform (VirtoCommerce.Platform.Core); for a module its Core package (VirtoCommerce.CatalogModule.Core)"
+        required: false
+      summary:
+        description: "One plain sentence of the impact, no exploit details"
+        required: true
+      details:
+        description: "Who is affected, what an attacker could do, what to do"
+        required: true
+      severity:
+        description: "Severity"
+        required: true
+        type: choice
+        options: [critical, high, medium, low]
+      fixed:
+        description: "Fixed release per line, e.g. Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0 (- = not affected; leave a line out while it has no fix)"
+        required: true
+      aliases:
+        description: "CVE/GHSA ids when a library caused it, comma-separated"
+        required: false
+      reference:
+        description: "Public URL of the fix (pull request)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Write the advisory
+        id: new
+        env:
+          COMPONENT: ${{ inputs.component }}
+          PACKAGE: ${{ inputs.package }}
+          SUMMARY: ${{ inputs.summary }}
+          DETAILS: ${{ inputs.details }}
+          SEVERITY: ${{ inputs.severity }}
+          FIXED: ${{ inputs.fixed }}
+          ALIASES: ${{ inputs.aliases }}
+          REFERENCE: ${{ inputs.reference }}
+        run: |
+          set -euo pipefail
+          extra=()
+          [ -n "$PACKAGE" ] && extra+=(--package "$PACKAGE")
+          [ -n "$ALIASES" ] && extra+=(--aliases "$ALIASES")
+          [ -n "$REFERENCE" ] && extra+=(--reference "$REFERENCE")
+          id=$(node tools/vcsa.mjs new --component "$COMPONENT" --summary "$SUMMARY" --details "$DETAILS" \
+            --severity "$SEVERITY" --fixed "$FIXED" "${extra[@]}")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Check it
+        run: node tools/vcsa.mjs validate --report report.md
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.new.outputs.id }}
+          SUMMARY: ${{ inputs.summary }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "advisory/$ID"
+          git add advisories index.json
+          git commit -m "$ID: $SUMMARY"
+          git push origin "advisory/$ID"
+          gh pr create --title "$ID: $SUMMARY" --body-file report.md --base main

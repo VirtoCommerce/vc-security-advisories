@@ -1,0 +1,62 @@
+name: Publish signed feed
+
+# Builds the signed feed from main and publishes it on GitHub Pages
+# (https://virtocommerce.github.io/vc-security-advisories/feed/), for installations that use a "Feed" source instead
+# of reading this repository. Runs on every merge and every day, because timestamp.json expires after 2 days.
+# Needs the secret FEED_SIGNING_KEY (ECDSA P-256 private key, PEM); without it the job only says so.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.feed.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check advisories
+        run: node tools/vcsa.mjs validate
+      - name: Build the feed
+        id: feed
+        env:
+          FEED_SIGNING_KEY: ${{ secrets.FEED_SIGNING_KEY }}
+        run: |
+          if [ -z "$FEED_SIGNING_KEY" ]; then
+            echo "::warning::FEED_SIGNING_KEY isn't set: the signed feed isn't published. GitHub repository sources still work."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node tools/build-feed.mjs _site/feed
+          cp README.md _site/index.md
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.feed.outputs.signed == 'true'
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,4 @@
+_site/
+report.md
+node_modules/
+*.pem
