@@ -10,7 +10,7 @@
 // lines come from the Stable bundles in VirtoCommerce/vc-modules (lines.json); Edge is everything after the newest
 // Stable. A line written "-" in --fixed is not affected and gets no entry; a line left out stays unfixed.
 // Node 20+, no dependencies.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -157,6 +157,7 @@ async function create(a) {
     affected,
     ...(a.reference && a.reference !== true ? { references: [{ type: "FIX", url: a.reference }] } : {}),
   };
+  mkdirSync(osvDir, { recursive: true }); // git keeps no empty folder: the first advisory creates it
   writeFileSync(join(osvDir, `${id}.json`), JSON.stringify(record, null, 2) + "\n");
   const index = readJson(join(root, "index.json"));
   index.advisories = [...new Set([...(index.advisories ?? []), `advisories/osv/${id}.json`])].sort();
