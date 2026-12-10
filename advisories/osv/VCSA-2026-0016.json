@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0016",
+  "published": "2026-12-10T00:00:00Z",
+  "modified": "2026-12-10T00:00:00Z",
+  "aliases": [
+    "GHSA-ffhp-5cmr-mj35",
+    "CVE-2026-133292",
+    "GHSA-jhxf-6qff-p2jg",
+    "CVE-2026-128145",
+    "GHSA-47j5-f64q-w7xc",
+    "CVE-2026-136581"
+  ],
+  "summary": "The platform shipped versions of .NET libraries (Microsoft.AspNetCore.Mvc.NewtonsoftJson, Microsoft.Bcl.Cryptography, Microsoft.AspNetCore.Identity.EntityFrameworkCore) with vulnerabilities that could make the platform stop responding.",
+  "details": "Every installation is affected: the platform reads JSON request bodies of its REST API, anonymous endpoints included, with the vulnerable Newtonsoft JSON input formatter, and a crafted request could use excessive CPU (CVE-2026-133292); crafted JSON or CBOR input could do the same through Microsoft.Bcl.Cryptography (CVE-2026-128145), and a signed-in user could exhaust resources through passkey sign-in (CVE-2026-136581). Update the platform to the fixed release of your line, which ships these libraries at 10.0.16. Hosts and Docker images that run the platform on a shared .NET runtime must also run the .NET 10.0.16 runtime or later.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1007.35"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            },
+            {
+              "fixed": "3.1039.26"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.28"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1112.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3200"
+    }
+  ]
+}
