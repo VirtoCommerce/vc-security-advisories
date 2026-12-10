@@ -241,7 +241,7 @@ async function validate(a) {
     const err = (m) => errors.push(`${path}: ${m}`);
     // --only: errors are checked for every advisory, the report and the warnings only for the one being registered
     const mine = !a.only || a.only === true || file === `${a.only}.json`;
-    const warn = (m) => mine && warn(m);
+    const warn = (m) => mine && warnings.push(m);
     if (!listed.has(path)) err("not listed in index.json");
     let r;
     try {
