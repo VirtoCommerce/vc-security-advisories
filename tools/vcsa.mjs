@@ -113,14 +113,15 @@ function nextId(year) {
 }
 
 async function create(a) {
-  for (const k of ["component", "summary", "details", "severity", "fixed"]) if (!a[k] || a[k] === true) throw new Error(`--${k} is required`);
+  for (const k of ["component", "summary", "details", "severity"]) if (!a[k] || a[k] === true) throw new Error(`--${k} is required`);
   const severity = String(a.severity).toLowerCase();
   if (!SEVERITIES.includes(severity)) throw new Error(`--severity must be one of ${SEVERITIES.join(", ")}`);
   const component = a.component;
   const pkg = a.package && a.package !== true ? a.package : component === "platform" ? PLATFORM_PACKAGE : null;
   if (!pkg) throw new Error("--package is required for a module: its Core NuGet package, for example VirtoCommerce.CatalogModule.Core");
 
-  const fixed = Object.fromEntries(String(a.fixed).split(",").map((x) => x.split("=").map((s) => s.trim())).filter((x) => x[0]));
+  // no --fixed: no line has a fixed release yet (add the versions when the fixes ship)
+  const fixed = Object.fromEntries((a.fixed && a.fixed !== true ? String(a.fixed) : "").split(",").map((x) => x.split("=").map((s) => s.trim())).filter((x) => x[0]));
   const intervals = await lineIntervals(component);
   const known = intervals.flatMap((i) => i.names);
   for (const name of Object.keys(fixed)) if (!known.includes(name)) throw new Error(`--fixed names "${name}"; the lines of ${component} are ${known.join(", ")}`);

@@ -24,8 +24,8 @@ on:
         type: choice
         options: [critical, high, medium, low]
       fixed:
-        description: "Fixed release per line, e.g. Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0 (- = not affected; leave a line out while it has no fix)"
-        required: true
+        description: "Fixed release per line, e.g. Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0 (- = not affected; leave a line out, or the field empty, while it has no fix)"
+        required: false
       aliases:
         description: "CVE/GHSA ids when a library caused it, comma-separated"
         required: false
@@ -62,8 +62,9 @@ jobs:
           [ -n "$PACKAGE" ] && extra+=(--package "$PACKAGE")
           [ -n "$ALIASES" ] && extra+=(--aliases "$ALIASES")
           [ -n "$REFERENCE" ] && extra+=(--reference "$REFERENCE")
+          [ -n "$FIXED" ] && extra+=(--fixed "$FIXED")
           id=$(node tools/vcsa.mjs new --component "$COMPONENT" --summary "$SUMMARY" --details "$DETAILS" \
-            --severity "$SEVERITY" --fixed "$FIXED" "${extra[@]}")
+            --severity "$SEVERITY" "${extra[@]}")
           echo "id=$id" >> "$GITHUB_OUTPUT"
       - name: Check it
         run: node tools/vcsa.mjs validate --report report.md

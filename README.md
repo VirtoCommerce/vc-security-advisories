@@ -45,7 +45,7 @@ The [Security Posture](https://github.com/VirtoCommerce/vc-module-security-postu
 
 After a security fix is released on Edge and backported:
 
-1. **Actions › Register advisory › Run workflow.** Fill in the component (`platform` or the module id), the summary, the details, the severity and the fixed release per line, for example `Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0`. Write `-` for a line that isn't affected; leave a line out while it has no fix. Add the CVE/GHSA ids when a library caused it.
+1. **Actions › Register advisory › Run workflow.** Fill in the component (`platform` or the module id), the summary, the details, the severity and the fixed release per line, for example `Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0`. Write `-` for a line that isn't affected; leave a line out (or the whole field empty) while it has no fix, and add the versions when the fixes ship. Add the CVE/GHSA ids when a library caused it.
 2. The workflow writes `advisories/osv/VCSA-YYYY-NNNN.json`, lists it in `index.json` and opens a pull request with a table: each line's current release (from the Stable bundles and NuGet) and whether it is affected.
 3. Review and merge. Installations pick it up within an hour. The signed feed is rebuilt on merge.
 
