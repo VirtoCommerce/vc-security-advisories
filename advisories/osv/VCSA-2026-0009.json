@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0009",
+  "published": "2026-11-29T09:32:55Z",
+  "modified": "2026-11-29T09:32:55Z",
+  "aliases": [],
+  "summary": "User API keys were stored in plain text and returned to any user allowed to read security data.",
+  "details": "All platform versions are affected. A user with read access to security data, or anyone with access to the database or a backup, could obtain the API key of any user, administrators included, and sign in as that user. Update the platform to the fixed version of your release line; existing keys are hashed during the upgrade, and keys that may have been exposed should be regenerated.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1007.30"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            },
+            {
+              "fixed": "3.1039.22"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.20"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1107.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3182"
+    }
+  ]
+}

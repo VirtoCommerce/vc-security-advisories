@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0014",
+  "published": "2026-12-08T17:10:17Z",
+  "modified": "2026-12-08T17:10:17Z",
+  "aliases": [],
+  "summary": "Users allowed to update security accounts could make themselves or others administrators and manage accounts with more access than their own.",
+  "details": "All platform versions are affected. A back-office user with the user update permission could set the administrator flag, assign any role, and manage administrator accounts and other users' sessions, gaining full control of the platform. Update the platform to the fixed version of your release line and review the new role management permissions; Stable 14 and Stable 15 have no fix, so grant user management permissions only to administrators.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.27"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1111.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3197"
+    },
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3199"
+    }
+  ]
+}

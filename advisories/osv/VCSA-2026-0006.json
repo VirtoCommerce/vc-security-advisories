@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0006",
+  "published": "2026-11-28T06:34:46Z",
+  "modified": "2026-11-28T06:34:46Z",
+  "aliases": [],
+  "summary": "Basic authentication did not count failed passwords, so account lockout never applied and passwords could be guessed without limit.",
+  "details": "All platform versions are affected. An attacker could try passwords for any account, administrators included, through Basic authentication on any API endpoint without triggering lockout or leaving sign-in log entries. Update the platform to the fixed version of your release line.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1007.32"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            },
+            {
+              "fixed": "3.1039.21"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            },
+            {
+              "fixed": "3.1076.17"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            },
+            {
+              "fixed": "3.1104.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-platform/pull/3180"
+    }
+  ]
+}

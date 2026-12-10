@@ -39,13 +39,13 @@ The [Security Posture](https://github.com/VirtoCommerce/vc-module-security-postu
 * **One `affected` entry per line.** Each line's range starts right after the previous line (Stable 15 from 3.1008.0, Stable 16 from 3.1040.0, Edge from 3.1077.0), so every version is covered and an installation is sent to the fix of its own line. An installation between two lines is sent to the next line's fix.
 * **`package`** is what installations load: `VirtoCommerce.Platform.Core` for the platform, the module's Core package for a module (`VirtoCommerce.CatalogModule.Core`).
 * **`aliases`** link a library's vulnerability to the platform or module release that ships the fixed library. An installation that runs a vulnerable library (found through OSV or GitHub Advisories) is told which platform or module release fixes it on its line.
-* No `fixed` in a line's range: that line has no fixed release yet; the installation is told to contact Virto Commerce.
+* No `fixed` in a line's range: that line has no fixed release yet; the installation is told to contact Virto Commerce. Such an open range ends where the same package's next line starts, so the newer lines keep their own fixes.
 
 ## Register an advisory
 
 After a security fix is released on Edge and backported:
 
-1. **Actions › Register advisory › Run workflow.** Fill in the component (`platform` or the module id), the summary, the details, the severity and the fixed release per line, for example `Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0`. Write `-` for a line that isn't affected; leave a line out while it has no fix. Add the CVE/GHSA ids when a library caused it.
+1. **Actions › Register advisory › Run workflow.** Fill in the component (`platform` or the module id), the summary, the details, the severity and the fixed release per line, for example `Stable 14=3.1007.34,Stable 15=3.1039.25,Stable 16=3.1076.26,Edge=3.1108.0`. Write `-` for a line that isn't affected; leave a line out (or the whole field empty) while it has no fix, and add the versions when the fixes ship. Add the CVE/GHSA ids when a library caused it.
 2. The workflow writes `advisories/osv/VCSA-YYYY-NNNN.json`, lists it in `index.json` and opens a pull request with a table: each line's current release (from the Stable bundles and NuGet) and whether it is affected.
 3. Review and merge. Installations pick it up within an hour. The signed feed is rebuilt on merge.
 

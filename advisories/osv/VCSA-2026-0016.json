@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0016",
+  "published": "2026-12-03T00:00:00Z",
+  "modified": "2026-12-03T00:00:00Z",
+  "aliases": [
+    "GHSA-ffhp-5cmr-mj35",
+    "GHSA-jhxf-6qff-p2jg",
+    "GHSA-47j5-f64q-w7xc",
+    "CVE-2026-133292",
+    "CVE-2026-128145",
+    "CVE-2026-136581"
+  ],
+  "summary": "The platform ships .NET libraries (Microsoft.AspNetCore.Mvc.NewtonsoftJson, Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.13, Microsoft.Bcl.Cryptography 10.0.2) with denial-of-service vulnerabilities.",
+  "details": "Microsoft fixed them in 10.0.16. The update to 10.0.16 is prepared on the Stable lines and not released yet; Edge still ships 10.0.13. Until a fixed platform release is named here, contact Virto Commerce; this advisory is updated with the fixed release of each line when it ships.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1008.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1040.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.Platform.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1077.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "platform",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ]
+}

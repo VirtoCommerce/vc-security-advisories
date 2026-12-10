@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.6.0",
+  "id": "VCSA-2026-0010",
+  "published": "2026-11-30T21:28:30Z",
+  "modified": "2026-11-30T21:28:30Z",
+  "aliases": [],
+  "summary": "The storefront quote approval operation did not check who was calling, so any caller could approve any quote and turn it into an order.",
+  "details": "Sites that run the Quote module are affected. An unauthenticated or unrelated caller could approve another customer's quote and create an order from it, and parallel approvals could create duplicate orders. Update the Quote module to the fixed version for your release line.",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.QuoteModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1001.1"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Quote",
+        "line": "Stable 14",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.QuoteModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "3.1001.1"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Quote",
+        "line": "Stable 15",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.QuoteModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1002.0"
+            },
+            {
+              "fixed": "3.1003.1"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Quote",
+        "line": "Stable 16",
+        "severity": "high"
+      }
+    },
+    {
+      "package": {
+        "ecosystem": "NuGet",
+        "name": "VirtoCommerce.QuoteModule.Core"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "3.1004.0"
+            },
+            {
+              "fixed": "3.1010.0"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "virtoModuleId": "VirtoCommerce.Quote",
+        "line": "Edge",
+        "severity": "high"
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "FIX",
+      "url": "https://github.com/VirtoCommerce/vc-module-quote/pull/178"
+    }
+  ]
+}
